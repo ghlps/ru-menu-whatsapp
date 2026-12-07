@@ -1,52 +1,55 @@
-## Overview
+# RU Menu Sender
 
-WhatsApp integration service for the ru-menu ecosystem. Consumes restaurant menu updates from the scraper and delivers them to WhatsApp users via automated messages and media.
+Go WhatsApp sender for UFPR university restaurant menus. Part of the [ru-menu](https://github.com/ghlps/ru-menu) project.
 
-## Architecture
+## Data Flow
 
-Part of the ru-menu pipeline: scraper -> whatsapp
+```text
+UFPR restaurant website -> ru-menu-scraper -> DynamoDB/S3 -> ru-menu-sender -> WhatsApp
+```
 
-- Receives menu events containing restaurant data, meals and meal changes
-- Authenticates with WhatsApp using credentials stored in SQLite
-- Sends formatted menu messages and images to registered phone numbers
-- Runs as AWS Lambda function with S3 database persistence
+This service receives scraper events, formats menu data, and sends text or image messages to WhatsApp channels.
 
 ## Features
 
-- Event-driven menu delivery to WhatsApp
-- Multi-meal messaging with formatting
-- Image delivery for menu photos
-- Persistent authentication storage (SQLite with S3 backup)
-- Local development mode with event testing
+- Formats daily menus for WhatsApp.
+- Marks changed meals and displays calorie ranges.
+- Sends menu text or menu images.
+- Uses whatsmeow for WhatsApp connectivity.
+- Persists the WhatsApp session in SQLite and S3.
+- Runs locally or as an AWS Lambda function.
 
-## Tech Stack
+## Local Setup
 
-- Go 1.25.5
-- AWS Lambda
-- AWS S3
-- Whatsmeow (WhatsApp library)
-- SQLite (state management)
+Requirements: Go 1.26+ and AWS credentials.
 
-## Project Structure
+Create `.env`:
 
-- `handler.go` - Lambda event handler
-- `whatsapp.go` - WhatsApp client operations
-- `s3.go` - S3 integration
-- `models.go` - Data structures
-- `config.go` - Configuration
-- `formatter.go` - Message formatting
-- `event.json` - Local test event
+```env
+AWS_REGION=sa-east-1
+AWS_ACCESS_KEY_ID=dummy
+AWS_SECRET_ACCESS_KEY=dummy
+S3_BUCKET_NAME=your-bucket
+DB_FILE_NAME=session.db
+```
 
-## Automated Updates
+Set the scraper event in `event.json`.
 
-WhatsApp web client libraries require frequent maintenance. The Whatsmeow dependency is automatically updated weekly via GitHub Actions to stay compatible with WhatsApp protocol changes.
+Run:
 
-- Runs every Monday at 3 AM UTC
-- Updates to latest Whatsmeow version
-- Auto-commits and pushes changes if updates found
+```bash
+go run .
+```
 
-Note: WhatsApp web clients frequently break due to protocol updates and reverse-engineering changes. Regular dependency updates are critical to maintain functionality.
+An existing WhatsApp session database is required in S3.
 
-## Repository
+## AWS Lambda
 
-Connected to https://github.com/iugx/ru-menu
+Build the Lambda package:
+
+```bash
+GOOS=linux GOARCH=arm64 go build -o bootstrap .
+zip deployment.zip bootstrap
+```
+
+The Lambda receives the scraper event with `requestPayload` and `responsePayload` values.
