@@ -8,9 +8,10 @@ type Menu struct {
 }
 
 type Meal struct {
-	Name    string   `json:"name"  `
-	Icons   []string `json:"icons" `
-	Changed bool     `json:"changed"`
+	Name     string   `json:"name"  `
+	Icons    []string `json:"icons" `
+	Changed  bool     `json:"changed"`
+	Calories string   `json:"calories"`
 }
 
 type Restaurant struct {

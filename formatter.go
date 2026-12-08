@@ -7,20 +7,27 @@ import (
 	"time"
 )
 
-func fmtEmoji(meal Meal) string {
+func fmtLine(meal Meal) string {
 	emojis := ""
 	for _, icon := range meal.Icons {
 		if emoji, exists := iconsMap[icon]; exists {
 			emojis += " " + emoji
 		}
 	}
-	return meal.Name + emojis
+
+	line := meal.Name + emojis
+	calories := strings.TrimSpace(meal.Calories)
+	if calories == "" || calories == "0-0" {
+		return line
+	}
+
+	return fmt.Sprintf("%s _(%skcal)_", line, calories)
 }
 
 func fmtMeal(meals []Meal) string {
 	var formatted []string
 	for _, meal := range meals {
-		line := fmtEmoji(meal)
+		line := fmtLine(meal)
 		if meal.Changed {
 			line += " (alterado)"
 		}
